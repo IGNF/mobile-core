@@ -13,6 +13,20 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+## [1.0.7] - 2026-11-30
+
+### Added
+
+### Changed
+
+- `CollabVectorSource.submitChanges()` renvoie la liste des transactions acceptées au lieu d'une seule transaction, et l'événement `saveend` porte `transactions` au lieu de `transaction`.
+- Une transaction en conflit n'empêche plus l'envoi des autres : celles qui sont acceptées sont enregistrées et retirées du brouillon, et l'erreur levée à la fin (`{ status: 'conflicting', conflicts }`) rassemble les conflits de toutes les transactions.
+
+### Fixed
+
+- La contribution directe envoie au plus 40 actions par transaction, la limite acceptée par l'API. Au-delà, l'envoi était refusé à chaque essai.
+- `saveend` n'est plus émis deux fois quand l'envoi échoue sur un conflit.
+
 ## [1.0.6] - 2026-11-20
 
 ### Added

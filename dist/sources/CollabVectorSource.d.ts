@@ -38,7 +38,18 @@ export default class CollabVectorSource extends VectorSource {
     onDeleteFeature(feature: Feature): void;
     getPendingChangesCount(): number;
     resetChanges(): void;
-    submitChanges(): Promise<unknown>;
+    /**
+     * Sends the local changes to the collaborative API, in transactions of at most 40 actions.
+     *
+     * Each accepted transaction is removed from the local draft. A transaction in conflict does not
+     * stop the next ones: the error thrown at the end gathers the conflicts of every transaction,
+     * as `{ status: 'conflicting', conflicts }`.
+     *
+     * @returns the accepted transactions, or `null` when there is nothing to send
+     */
+    submitChanges(): Promise<unknown[] | null>;
+    /** Removes a feature from the local draft once the server has accepted its transaction. */
+    private _removeSentFeature;
     private removeFeatureFromCollection;
     writeChanges(force?: boolean): void;
     getSaveActions(includeGeometry?: boolean): any;

@@ -22,6 +22,8 @@ const FEATURE_TRANSACTION_STATES = {
     update: 'Update',
     delete: 'Delete',
 };
+/** The collaborative API refuses transactions with more than 40 actions. */
+const MAX_ACTIONS_PER_TRANSACTION = 40;
 /** First wait before loading a failed tile again. The next waits double, up to three retries. */
 const FAILED_EXTENT_RETRY_MS = 2000;
 const MAX_FAILED_EXTENT_RETRIES = 3;
@@ -232,41 +234,69 @@ export default class CollabVectorSource extends VectorSource {
         this.writeChanges(true);
         this._dispatchEditChange();
     }
+    /**
+     * Sends the local changes to the collaborative API, in transactions of at most 40 actions.
+     *
+     * Each accepted transaction is removed from the local draft. A transaction in conflict does not
+     * stop the next ones: the error thrown at the end gathers the conflicts of every transaction,
+     * as `{ status: 'conflicting', conflicts }`.
+     *
+     * @returns the accepted transactions, or `null` when there is nothing to send
+     */
     async submitChanges() {
         this.dispatchEvent({ type: 'savestart' });
+        const acceptedTransactions = [];
         try {
-            const actions = await this._resolveTransactionDocumentActions(this._getTransactionActions());
+            const pendingActions = this._getTransactionActions();
+            const actions = await this._resolveTransactionDocumentActions(pendingActions.map((pendingAction) => pendingAction.action));
             if (!actions.length) {
                 this.dispatchEvent({ type: 'saveend' });
                 return null;
             }
             const client = this._options.client;
             if (typeof client?.addTransaction !== 'function') {
-                const error = new Error('Collaborative client does not support addTransaction');
-                this.dispatchEvent({ type: 'saveend', status: 'error', error });
-                throw error;
+                throw new Error('Collaborative client does not support addTransaction');
             }
-            const response = await client.addTransaction(this.table.databaseId, {
-                actions,
-                comment: `source vecteur: ${this.table.database}":"${this.table.name}`,
-            });
-            const transaction = response?.data;
-            if (transaction?.status === 'conflicting') {
-                this.dispatchEvent({
-                    type: 'saveend',
-                    status: 'error',
-                    error: transaction,
+            const conflicts = [];
+            for (let start = 0; start < actions.length; start += MAX_ACTIONS_PER_TRANSACTION) {
+                const end = start + MAX_ACTIONS_PER_TRANSACTION;
+                const response = await client.addTransaction(this.table.databaseId, {
+                    actions: actions.slice(start, end),
+                    comment: `source vecteur: ${this.table.database}":"${this.table.name}`,
                 });
-                throw transaction;
+                const transaction = response?.data;
+                // The API refuses the whole transaction, so its features stay in the draft.
+                if (transaction?.status === 'conflicting') {
+                    conflicts.push(...transaction.conflicts);
+                    continue;
+                }
+                acceptedTransactions.push(transaction);
+                for (const pendingAction of pendingActions.slice(start, end)) {
+                    this._removeSentFeature(pendingAction.feature);
+                }
+            }
+            if (conflicts.length) {
+                throw { status: 'conflicting', conflicts };
             }
             this.resetChanges();
-            this.dispatchEvent({ type: 'saveend', transaction });
-            return transaction;
+            this.dispatchEvent({ type: 'saveend', transactions: acceptedTransactions });
+            return acceptedTransactions;
         }
         catch (error) {
+            // The accepted transactions are saved on the server: the draft now only keeps the unsent changes.
+            if (acceptedTransactions.length) {
+                this.reload();
+                this.writeChanges(true);
+            }
             this.dispatchEvent({ type: 'saveend', status: 'error', error });
             throw error;
         }
+    }
+    /** Removes a feature from the local draft once the server has accepted its transaction. */
+    _removeSentFeature(feature) {
+        this.removeFeatureFromCollection(this.insertedFeatures, feature);
+        this.removeFeatureFromCollection(this.updatedFeatures, feature);
+        this.removeFeatureFromCollection(this.deletedFeatures, feature);
     }
     removeFeatureFromCollection(collection, feature) {
         const features = collection.getArray();
@@ -499,9 +529,12 @@ export default class CollabVectorSource extends VectorSource {
         return collection.getArray()
             .filter((feature) => isFeatureState(feature.state, state))
             .map((feature) => ({
-            data: this._serializeTransactionFeature(feature, full),
-            state,
-            table: this.table.id,
+            feature,
+            action: {
+                data: this._serializeTransactionFeature(feature, full),
+                state,
+                table: this.table.id,
+            },
         }));
     }
     _serializeTransactionFeature(feature, full) {
