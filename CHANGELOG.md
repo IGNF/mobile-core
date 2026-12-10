@@ -13,7 +13,7 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
-## [1.0.7] - 2026-11-30
+## [1.0.7] - 2026-12-10
 
 ### Added
 
@@ -26,6 +26,7 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 
 - La contribution directe envoie au plus 40 actions par transaction, la limite acceptée par l'API. Au-delà, l'envoi était refusé à chaque essai.
 - `saveend` n'est plus émis deux fois quand l'envoi échoue sur un conflit.
+- Les labels de style des couches collaboratives (`${attribut}`) n'affichent plus « undefined » ou « null » quand l'objet n'a pas de valeur pour cet attribut : la valeur est remplacée par une chaîne vide, comme dans l'ancienne application.
 
 ## [1.0.6] - 2026-11-20
 

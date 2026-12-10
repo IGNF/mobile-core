@@ -1634,13 +1634,18 @@ class Cn {
   /**
    * Format properties with feature context
    * @param format The format configuration
-   * @param _feature The feature to format properties for (unused for now)
+   * @param feature The feature whose properties fill the `${name}` patterns. A missing property is replaced by an empty string.
    * @returns Formatted property value
    */
   formatProperties(e, t) {
     if (!e || !e.replace || !t) return e;
     const r = e.replace(/.*\$\{([^}]*)\}.*/, "$1");
-    return r === e ? e : this.formatProperties(e.replace("${" + r + "}", t.get(r)), t);
+    if (r === e)
+      return e;
+    {
+      const s = t.get(r) ?? "";
+      return this.formatProperties(e.replace("${" + r + "}", s), t);
+    }
   }
   /**
    * Static factory method to get a style function for a collaborative layer
@@ -14169,11 +14174,11 @@ mt("SystemBars", {
   web: () => new _u()
 });
 const mi = mt("Browser", {
-  web: () => import("./web-DXAHbmVk.js").then((n) => new n.BrowserWeb())
+  web: () => import("./web-sftkRAuJ.js").then((n) => new n.BrowserWeb())
 }), Au = mt("App", {
-  web: () => import("./web-RSYIPnZh.js").then((n) => new n.AppWeb())
+  web: () => import("./web-CzpdUtLL.js").then((n) => new n.AppWeb())
 }), bu = mt("Device", {
-  web: () => import("./web-DfQ8ZpvN.js").then((n) => new n.DeviceWeb())
+  web: () => import("./web-aJKqRYq4.js").then((n) => new n.DeviceWeb())
 }), on = "temp_code_verifier", qt = "access_token_expires_at", Mt = "refresh_token_expires_at";
 class Pf {
   constructor(e) {
@@ -14539,4 +14544,4 @@ export {
   Or as o,
   Lt as p
 };
-//# sourceMappingURL=index-CyZByXzL.js.map
+//# sourceMappingURL=index-DCts-_xR.js.map

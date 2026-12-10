@@ -384,7 +384,7 @@ export class CollabStyler {
   /**
    * Format properties with feature context
    * @param format The format configuration
-   * @param _feature The feature to format properties for (unused for now)
+   * @param feature The feature whose properties fill the `${name}` patterns. A missing property is replaced by an empty string.
    * @returns Formatted property value
    */
   public formatProperties(format: any, feature: Feature): any {
@@ -397,7 +397,9 @@ export class CollabStyler {
       return format;
     }
     else {
-      return this.formatProperties(format.replace("${" + propertyName + "}", feature.get(propertyName)), feature);
+      // Without a value, the label would show "undefined" or "null".
+      const value = feature.get(propertyName) ?? '';
+      return this.formatProperties(format.replace("${" + propertyName + "}", value), feature);
     }
   }
 

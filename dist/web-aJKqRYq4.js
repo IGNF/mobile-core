@@ -1,4 +1,4 @@
-import { W as w } from "./index-CyZByXzL.js";
+import { W as w } from "./index-DCts-_xR.js";
 class y extends w {
   async getId() {
     return {
@@ -95,4 +95,4 @@ class y extends w {
 export {
   y as DeviceWeb
 };
-//# sourceMappingURL=web-DfQ8ZpvN.js.map
+//# sourceMappingURL=web-aJKqRYq4.js.map

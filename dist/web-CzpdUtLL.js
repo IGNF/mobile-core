@@ -1,4 +1,4 @@
-import { W as t } from "./index-CyZByXzL.js";
+import { W as t } from "./index-DCts-_xR.js";
 class s extends t {
   constructor() {
     super(), this.handleVisibilityChange = () => {
@@ -35,4 +35,4 @@ class s extends t {
 export {
   s as AppWeb
 };
-//# sourceMappingURL=web-RSYIPnZh.js.map
+//# sourceMappingURL=web-CzpdUtLL.js.map

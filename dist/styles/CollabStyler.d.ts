@@ -48,7 +48,7 @@ export declare class CollabStyler {
     /**
      * Format properties with feature context
      * @param format The format configuration
-     * @param _feature The feature to format properties for (unused for now)
+     * @param feature The feature whose properties fill the `${name}` patterns. A missing property is replaced by an empty string.
      * @returns Formatted property value
      */
     formatProperties(format: any, feature: Feature): any;
