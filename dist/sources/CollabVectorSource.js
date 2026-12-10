@@ -340,7 +340,11 @@ export default class CollabVectorSource extends VectorSource {
         const formatWKT = this.localProperties.formatWKT;
         return {
             insert: this.insertedFeatures.getArray().map(f => this.serializeFeature(f, formatWKT, includeGeometry)),
-            update: this.updatedFeatures.getArray().map(f => this.serializeFeature(f, formatWKT, includeGeometry)),
+            update: this.updatedFeatures.getArray().map(f => ({
+                ...this.serializeFeature(f, formatWKT, includeGeometry),
+                // Only the changed fields are sent: keep their list with the draft, or the changes are lost after a restart.
+                updates: f.updates || {},
+            })),
             delete: this.deletedFeatures.getArray().map(f => this.serializeFeature(f, formatWKT, false))
         };
     }
@@ -418,6 +422,8 @@ export default class CollabVectorSource extends VectorSource {
                 const feature = this.deserializeFeature(serialized, formatWKT);
                 if (feature) {
                     feature.state = FEATURE_TRANSACTION_STATES.update;
+                    // Drafts saved by version 1.0.7 and older do not keep the list of changed fields.
+                    feature.updates = serialized.updates ?? this._getEditableFieldsAsUpdated();
                     this.updatedFeatures.push(feature);
                 }
             });
@@ -432,6 +438,23 @@ export default class CollabVectorSource extends VectorSource {
             });
         }
         this._dispatchEditChange();
+    }
+    /**
+     * Marks the geometry and every field the user can edit as changed.
+     * Used when a draft does not say which fields changed: everything is sent, so no change is lost.
+     */
+    _getEditableFieldsAsUpdated() {
+        const updates = { geometry: true };
+        const idName = this._getIdPropertyName();
+        const geometryName = this._getGeometryColumnName();
+        for (const column of Object.values(this.table.columns)) {
+            const isTechnicalField = column.name === idName || column.name === geometryName || column.name.startsWith('gcms_');
+            const isReadOnly = column.editable === false || column.readOnly === true;
+            if (!isTechnicalField && !isReadOnly) {
+                updates[column.name] = true;
+            }
+        }
+        return updates;
     }
     deserializeFeature(serialized, formatWKT) {
         try {

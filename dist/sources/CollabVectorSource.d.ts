@@ -56,6 +56,11 @@ export default class CollabVectorSource extends VectorSource {
     private serializeFeature;
     loadChanges(): void;
     private _restoreActions;
+    /**
+     * Marks the geometry and every field the user can edit as changed.
+     * Used when a draft does not say which fields changed: everything is sent, so no change is lost.
+     */
+    private _getEditableFieldsAsUpdated;
     private deserializeFeature;
     private onUpdateFeature;
     private _dispatchEditChange;

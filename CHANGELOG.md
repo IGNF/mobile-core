@@ -13,6 +13,18 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+## [1.0.8] - 2026-12-10
+
+### Added
+
+- `TableColumn.readOnly` : une colonne en lecture seule, comme l'API la décrit.
+
+### Changed
+
+### Fixed
+
+- Une modification d'objet existant qui n'avait pas encore été envoyée était perdue au redémarrage de l'application : le brouillon ne gardait pas la liste des champs modifiés, et l'envoi ne contenait plus que l'identifiant et l'empreinte. Le brouillon garde maintenant cette liste (`updates`). Pour les brouillons enregistrés par la version 1.0.7 et les précédentes, tous les champs modifiables et la géométrie sont envoyés.
+
 ## [1.0.7] - 2026-12-10
 
 ### Added

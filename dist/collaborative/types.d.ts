@@ -113,6 +113,7 @@ export interface TableColumn {
     title?: string;
     required?: boolean;
     editable?: boolean;
+    readOnly?: boolean;
     searchable?: boolean;
     crs?: string;
     defaultValue?: any;
