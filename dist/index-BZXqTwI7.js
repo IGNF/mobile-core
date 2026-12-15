@@ -3540,11 +3540,16 @@ class lf {
           c.type = "Point";
           break;
         case "LineString":
-          c.type = "LineString";
+          c.type = "Ligne";
+          break;
+        case "MultiLineString":
+          c.type = "MultiLigne";
           break;
         case "Polygon":
-        case "MultiPolygon":
           c.type = "Polygone";
+          break;
+        case "MultiPolygon":
+          c.type = "MultiPolygone";
           break;
       }
       o.objects.push(c);
@@ -14190,11 +14195,11 @@ mt("SystemBars", {
   web: () => new _u()
 });
 const mi = mt("Browser", {
-  web: () => import("./web-CaXCBhWG.js").then((n) => new n.BrowserWeb())
+  web: () => import("./web-Dm6ftlVh.js").then((n) => new n.BrowserWeb())
 }), Au = mt("App", {
-  web: () => import("./web-D91oJXaP.js").then((n) => new n.AppWeb())
+  web: () => import("./web-C87K_qpx.js").then((n) => new n.AppWeb())
 }), bu = mt("Device", {
-  web: () => import("./web--nYcxoOu.js").then((n) => new n.DeviceWeb())
+  web: () => import("./web-CDAHJLxm.js").then((n) => new n.DeviceWeb())
 }), on = "temp_code_verifier", qt = "access_token_expires_at", Mt = "refresh_token_expires_at";
 class Pf {
   constructor(e) {
@@ -14560,4 +14565,4 @@ export {
   Or as o,
   Lt as p
 };
-//# sourceMappingURL=index-C5tu62fG.js.map
+//# sourceMappingURL=index-BZXqTwI7.js.map

@@ -316,16 +316,23 @@ export class ReportManager {
       object.name = "";
       object.attributes = attributes;
       object.geometry = format.writeGeometry(geoClone as SimpleGeometry);
+      // The API refuses an object whose type does not match its geometry: "[sketch error] type and geometry are incompatible".
+      // These are the types the API pairs with each geometry in the sketches it holds.
       switch ((geoClone as SimpleGeometry)?.getType()) {
         case 'Point':
           object.type = 'Point';
           break;
         case 'LineString':
-          object.type = 'LineString';
+          object.type = 'Ligne';
+          break;
+        case 'MultiLineString':
+          object.type = 'MultiLigne';
           break;
         case 'Polygon':
-        case 'MultiPolygon':
           object.type = 'Polygone';
+          break;
+        case 'MultiPolygon':
+          object.type = 'MultiPolygone';
           break;
       }
       croquis.objects.push(object);

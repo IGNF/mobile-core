@@ -1,4 +1,4 @@
-import { W as e } from "./index-C5tu62fG.js";
+import { W as e } from "./index-BZXqTwI7.js";
 class o extends e {
   constructor() {
     super(), this._lastWindow = null;
@@ -16,4 +16,4 @@ new o();
 export {
   o as BrowserWeb
 };
-//# sourceMappingURL=web-CaXCBhWG.js.map
+//# sourceMappingURL=web-Dm6ftlVh.js.map

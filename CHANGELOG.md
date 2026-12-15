@@ -13,6 +13,16 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+## [1.0.9] - 2026-12-15
+
+### Added
+
+### Changed
+
+### Fixed
+
+- `ReportManager.feature2sketch()` donne à chaque objet du croquis le type que l'API associe à sa géométrie : `MultiPolygone` pour un MultiPolygon (au lieu de `Polygone`), `MultiLigne` pour un MultiLineString (qui n'avait pas de type) et `Ligne` pour un LineString (au lieu de `LineString`). L'API refusait les signalements liés à un objet surfacique multiple, comme la plupart des objets de la BDUni, avec l'erreur « [sketch error] type and geometry are incompatible » (IGNF/espaceco-mobile-refonte#116).
+
 ## [1.0.8] - 2026-12-10
 
 ### Added
