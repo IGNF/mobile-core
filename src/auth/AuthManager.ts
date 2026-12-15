@@ -87,7 +87,7 @@ export class AuthManager {
       try {
         this.apiClient.disconnect();
       } catch (disconnectError) {
-        throw new Error(AUTH_ERROR_CODES.FAILED_TO_DISCONNECT);
+        throw new Error(AUTH_ERROR_CODES.FAILED_TO_DISCONNECT, { cause: disconnectError });
       }
 
       if (error.response && error.response.status === 401) {
@@ -195,7 +195,7 @@ export class AuthManager {
             }
 
             settle(await this.completeOAuthCallback(code, redirectUri));
-          } catch (err) {
+          } catch {
             this.clearTempCodeVerifier();
             settle({
               success: false,
@@ -207,8 +207,8 @@ export class AuthManager {
 
         void (async () => {
           try {
-            appUrlListener = await App.addListener('appUrlOpen', handleCallback);
-            browserFinishedListener = await Browser.addListener('browserFinished', async () => {
+            appUrlListener = await App.addListener('appUrlOpen', (event) => void handleCallback(event));
+            browserFinishedListener = await Browser.addListener('browserFinished', () => {
               if (ignoreBrowserFinished) {
                 return;
               }
@@ -221,7 +221,7 @@ export class AuthManager {
               });
             });
             await Browser.open({ url: authUrl });
-          } catch (error) {
+          } catch {
             this.clearTempCodeVerifier();
             settle({
               success: false,
@@ -231,10 +231,12 @@ export class AuthManager {
           }
         })();
       });
-    } catch (error) {
+    } catch {
       try {
         this.clearTempCodeVerifier();
-      } catch { }
+      } catch {
+        // The login already failed: there is nothing more to do if the cleaning fails too.
+      }
       return {
         success: false,
         user: null,
@@ -285,7 +287,7 @@ export class AuthManager {
         user,
         tokens: tokenResult.tokens,
       };
-    } catch (error) {
+    } catch {
       this.clearTempCodeVerifier();
       return {
         success: false,
@@ -341,7 +343,7 @@ export class AuthManager {
       this.persistTokenMetadata(authTokens);
 
       return { success: true, tokens: authTokens };
-    } catch (err) {
+    } catch {
       return {
         success: false,
         error: new Error(AUTH_ERROR_CODES.REFRESH_TOKEN_FAILED),
@@ -400,11 +402,11 @@ export class AuthManager {
       this.clearTempCodeVerifier();
 
       return { success: true, tokens: authTokens };
-    } catch (err) {
+    } catch {
       try {
         this.clearTempCodeVerifier();
       } catch (cleanupError) {
-        throw new Error(AUTH_ERROR_CODES.TOKEN_EXCHANGE_FAILED);
+        throw new Error(AUTH_ERROR_CODES.TOKEN_EXCHANGE_FAILED, { cause: cleanupError });
       }
       return {
         success: false,
@@ -431,7 +433,7 @@ export class AuthManager {
       void this.revokeToken(refreshToken);
 
       return { success: true };
-    } catch (error) {
+    } catch {
       return { success: false, error: new Error(AUTH_ERROR_CODES.UNKNOWN_ERROR) };
     }
   }

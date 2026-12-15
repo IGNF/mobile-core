@@ -69,6 +69,8 @@ export class ReportManager {
     this.params = {
       ...this._defaultParams,
       ...options.defaultParams,
+      // Known bug, see tests/BUGS.md: loadParams() returns a promise, so the stored parameters are never applied.
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       ...storedParams
     };
 
@@ -128,8 +130,8 @@ export class ReportManager {
     post.community = params.communityId > 0 ? params.communityId : "-1";
     // Parse theme string (format: "groupId::themeName") and bundle with custom attributes
     if (params.themes) {
-      let th = params.themes.split("::");
-      var group = parseInt(th[0]);
+      const th = params.themes.split("::");
+      const group = parseInt(th[0]);
       post.attributes = JSON.stringify({
         "community": group,
         "theme": params.theme,

@@ -151,11 +151,18 @@ export default class WFSSource extends VectorSource {
                 success(features);
         }
         catch (error) {
+            // A layer loaded once has not been loaded yet: the next render tries again.
+            this._done = false;
             const status = error?.name === 'AbortError' ? 'abort' : 'error';
             this._handleWFSLoadError(status, error);
             if (failure)
                 failure();
         }
+    }
+    refresh() {
+        // The refresh empties the source: a layer loaded once has to be loaded again.
+        this._done = false;
+        super.refresh();
     }
     async _loadFromCache(requestExtent, resolution, tileCoord) {
         const cacheParameters = {

@@ -21,6 +21,7 @@ export default class WFSSource extends VectorSource {
     private _initWFSSource;
     private _configureLoader;
     private _loaderFn;
+    refresh(): void;
     private _loadFromCache;
     private _saveFeaturesToFeatureCache;
     private _loadFromService;

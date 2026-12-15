@@ -65,6 +65,8 @@ export default class CollabVectorSource extends VectorSource {
         this._extentRetryGeneration = 0;
         this._extentRetryTimers = [];
         this._extentRetryAttempts = new Map();
+        // The features whose changes the source already listens to: a feature added back must not be listened to twice.
+        this._listenedFeatures = new WeakSet();
         this.localProperties = {};
         /** Features that should persist across source reloads (e.g., currently edited features) */
         this.preservedFeatures = new Collection();
@@ -178,21 +180,18 @@ export default class CollabVectorSource extends VectorSource {
         return this.table;
     }
     onAddFeature(feature) {
-        const geometry = feature.getGeometry();
-        if (geometry) {
-            geometry.on('change', () => {
-                const updates = feature.updates || {};
-                updates.geometry = true;
-                feature.updates = updates;
-                feature.dispatchEvent({
-                    type: 'propertychange',
-                    target: feature
-                });
-            });
+        if (!this._listenedFeatures.has(feature)) {
+            this._listenedFeatures.add(feature);
+            this._listenToGeometryChanges(feature);
+            feature.on('propertychange', this.onUpdateFeature.bind(this, feature));
         }
-        feature.on('propertychange', this.onUpdateFeature.bind(this, feature));
         if (this._isLoading)
             return;
+        // A deleted feature added back, like the undo of a deletion in SketchManager: the deletion is cancelled.
+        if (this.deletedFeatures.getArray().includes(feature)) {
+            this._cancelDeletion(feature);
+            return;
+        }
         feature.state = FEATURE_TRANSACTION_STATES.insert;
         const columns = this.table?.columns || {};
         const geometryName = this._getGeometryColumnName();
@@ -202,6 +201,21 @@ export default class CollabVectorSource extends VectorSource {
             }
         }
         this.insertedFeatures.push(feature);
+        this.writeChanges();
+    }
+    /**
+     * Gives a deleted feature back the state it had before its deletion: modified if it has changed fields, unchanged otherwise.
+     */
+    _cancelDeletion(feature) {
+        this.removeFeatureFromCollection(this.deletedFeatures, feature);
+        const updates = feature.updates || {};
+        if (Object.keys(updates).length > 0) {
+            feature.state = FEATURE_TRANSACTION_STATES.update;
+            this.updatedFeatures.push(feature);
+        }
+        else {
+            feature.state = undefined;
+        }
         this.writeChanges();
     }
     onDeleteFeature(feature) {
@@ -476,18 +490,46 @@ export default class CollabVectorSource extends VectorSource {
             return null;
         }
     }
+    /**
+     * Marks the geometry as changed when it is edited in place, like the vertices moved by a Modify interaction.
+     */
+    _listenToGeometryChanges(feature) {
+        const geometry = feature.getGeometry();
+        if (!geometry)
+            return;
+        geometry.on('change', () => {
+            const updates = feature.updates || {};
+            updates.geometry = true;
+            feature.updates = updates;
+            feature.dispatchEvent({
+                type: 'propertychange',
+                target: feature
+            });
+        });
+    }
     onUpdateFeature(feature, event) {
+        const updatedKey = event?.key;
+        const isNewGeometry = updatedKey === feature.getGeometryName();
+        // setGeometry() replaces the geometry: the edits of the new one must be followed too.
+        if (isNewGeometry) {
+            this._listenToGeometryChanges(feature);
+        }
         if (this._isLoading)
             return;
         const featureState = feature.state;
-        const updatedKey = event?.key;
-        if (isFeatureState(featureState, FEATURE_TRANSACTION_STATES.insert))
+        // A creation is sent with all its fields: only its draft has to be written again.
+        if (isFeatureState(featureState, FEATURE_TRANSACTION_STATES.insert)) {
+            this.writeChanges();
             return;
-        if (updatedKey && updatedKey !== 'geometry') {
-            const updates = (feature.updates || {});
-            updates[updatedKey] = true;
-            feature.updates = updates;
         }
+        const updates = (feature.updates || {});
+        if (isNewGeometry) {
+            updates.geometry = true;
+        }
+        else if (updatedKey) {
+            updates[updatedKey] = true;
+        }
+        feature.updates = updates;
         if (!isFeatureState(featureState, FEATURE_TRANSACTION_STATES.update)) {
             feature.state = FEATURE_TRANSACTION_STATES.update;
             this.updatedFeatures.push(feature);
@@ -700,6 +742,9 @@ export default class CollabVectorSource extends VectorSource {
                 if (!isFeatureState(feature.state, FEATURE_TRANSACTION_STATES.insert))
                     return;
                 if (this._containsFeature(finalFeatures, feature, idProperty))
+                    return;
+                // A tiled source keeps its features from one tile to the next: a creation already shown is not added again.
+                if (this.localProperties.tiled && this.hasFeature(feature))
                     return;
                 finalFeatures.push(feature);
             });

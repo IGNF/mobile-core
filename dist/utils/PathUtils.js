@@ -9,12 +9,12 @@ export default class PathUtils {
      * @returns sanitized filename
      */
     sanitizeFileName(filename) {
-        var illegalRe = /[/?<>\\:*|":]/g;
+        const illegalRe = /[/?<>\\:*|":]/g;
         //eslint-disable-next-line
         var controlRe = /[\x00-\x1f\x80-\x9f]/g;
-        var reservedRe = /^\.+$/;
-        var windowsReservedRe = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;
-        var windowsTrailingRe = /[. ]+$/;
+        const reservedRe = /^\.+$/;
+        const windowsReservedRe = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;
+        const windowsTrailingRe = /[. ]+$/;
         return (filename || '_')
             .replace(illegalRe, '_')
             .replace(controlRe, '_')

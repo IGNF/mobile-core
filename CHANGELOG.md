@@ -9,9 +9,32 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- Tests unitaires (Vitest), lint (ESLint) et CI GitHub Actions : à chaque push, lint, vérification des types, tests, puis reconstruction du `dist/` depuis zéro, qui doit être identique au `dist/` commité.
+
 ### Changed
 
+- `AuthManager` : les erreurs `FAILED_TO_DISCONNECT` et `TOKEN_EXCHANGE_FAILED` portent l'erreur d'origine dans `cause`.
+
 ### Fixed
+
+- **Couche collaborative tuilée :** une création en attente faisait échouer le chargement des tuiles suivantes (« The passed `feature` was already added to the source »), et leurs objets ne s'affichaient pas.
+- **Annuler une suppression avec `SketchManager.undo()` :** l'objet supprimé est remis lui-même, avec son identifiant, au lieu d'une copie. Dans une couche collaborative, la suppression est annulée : elle n'envoie plus une suppression suivie de la création d'un double.
+- **Annuler le dessin d'un objet sélectionné :** l'annulation le désélectionne. `deleteSelected()` ignore désormais un objet absent de la source du croquis, au lieu d'annoncer une suppression qui n'a pas lieu.
+- **Brouillon de `CollabVectorSource` :** ces changements étaient perdus au redémarrage de l'application.
+  - Une géométrie remplacée par `setGeometry()`, ce que fait l'annulation de `SketchManager`, est enregistrée dans le brouillon, et ses modifications suivantes sont suivies.
+  - Toute modification d'une création, champ ou géométrie, réécrit le brouillon.
+- **`WFSSource` en `once` :** la couche restait vide pour toujours. Un premier chargement en échec est maintenant retenté, et `refresh()` recharge la couche.
+- **Styles des couches collaboratives :**
+  - L'opacité des traits (`strokeOpacity`) est appliquée.
+  - Un label sur plusieurs lignes ne fait plus planter l'affichage de la couche.
+  - Une valeur qui contient `${...}` est écrite telle quelle.
+  - L'opacité d'une règle ne change plus la couleur des autres règles de même couleur.
+- **Styles prédéfinis choisis par nom de table :**
+  - Ils reçoivent la résolution et leurs options par défaut, au lieu de la table : `toponyme` affiche de nouveau les noms selon le zoom.
+  - La police des flèches et des noms est valide.
+  - Les bâtiments hors service sont en pointillés.
+  - `troncon_de_route` accepte `sens: false`.
+- **`ExtentManager.addExtent()` sans nom :** le nom généré `Sans titre N` est toujours libre. Après une suppression, il pouvait reprendre le nom d'une zone existante et la remplacer.
 
 ## [1.0.9] - 2026-12-15
 

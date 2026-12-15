@@ -220,16 +220,18 @@ export default class ReportSource {
         params.communities = [targetCommunityId];
       }
 
+      // Known bug, see tests/BUGS.md: this list is never sent to the API, so closed reports are always loaded.
       let reportStatus = Object.values(ReportStatus);
       if (!shouldLoadClosed) {
         const closedStatus = Object.values(ClosedReportStatus);
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         reportStatus = reportStatus.filter(status => !closedStatus.includes(status as unknown as ClosedReportStatus));
       }
 
       const reportsResponse = await this._apiClient.getReports(params);
 
-      let contentRangeParts = reportsResponse.headers["content-range"].split('/');
-      let range = contentRangeParts[0].split('-');
+      const contentRangeParts = reportsResponse.headers["content-range"].split('/');
+      const range = contentRangeParts[0].split('-');
       
       if (reportsResponse.status == 200 || (reportsResponse.status == 206 && range[1] === contentRangeParts[1])) {
         // Successfully loaded all reports - save to cache

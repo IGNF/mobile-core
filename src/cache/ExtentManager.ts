@@ -23,10 +23,14 @@ export default class ExtentManager {
   async addExtent(name: string, extents: Extent | Extent[]): Promise<string> {
     const extentArray = Array.isArray(extents) ? extents : [extents];
     
-    // Generate default name if not provided
+    // Generate a default name that no area uses yet, or the new area would replace it
     if (!name || name.trim() === '') {
       const existingNames = await this.getNames();
-      name = `Sans titre ${existingNames.length}`;
+      let number = existingNames.length;
+      while (existingNames.includes(`Sans titre ${number}`)) {
+        number++;
+      }
+      name = `Sans titre ${number}`;
     }
 
     const key = this.EXTENT_PREFIX + name;

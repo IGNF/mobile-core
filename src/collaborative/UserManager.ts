@@ -61,7 +61,7 @@ export class UserManager {
    */
   async getUser(): Promise<User> {
     const userResponse = await this.apiClient.getUser();
-    let user: User = userResponse.data;
+    const user: User = userResponse.data;
     user.communities_member = user.communities_member || [];
 
     /**
@@ -70,6 +70,8 @@ export class UserManager {
      */
 
     const responseCommunities = (await this.apiClient.getCommunities()).data;
+    // Known bug, see tests/BUGS.md: these requests are sent for nothing, their answers are never read.
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     user.communities_member.map((member: CommunityMember) =>
       this.apiClient.getCommunity(member.community_id)!
     );

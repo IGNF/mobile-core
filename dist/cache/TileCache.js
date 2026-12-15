@@ -236,7 +236,7 @@ export class TileCache extends OlObject {
                 time: nb * ((new Date()).getTime() - time)
             };
         }
-        catch (error) {
+        catch {
             return { length: nb, size: 0 };
         }
         finally {

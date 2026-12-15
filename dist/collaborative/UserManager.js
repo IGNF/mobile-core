@@ -43,13 +43,15 @@ export class UserManager {
      */
     async getUser() {
         const userResponse = await this.apiClient.getUser();
-        let user = userResponse.data;
+        const user = userResponse.data;
         user.communities_member = user.communities_member || [];
         /**
          * Question here:
          * Can't we return directly the profile key in the user object?
          */
         const responseCommunities = (await this.apiClient.getCommunities()).data;
+        // Known bug, see tests/BUGS.md: these requests are sent for nothing, their answers are never read.
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         user.communities_member.map((member) => this.apiClient.getCommunity(member.community_id));
         user.communities = responseCommunities.map((response, index) => ({
             ...response,
