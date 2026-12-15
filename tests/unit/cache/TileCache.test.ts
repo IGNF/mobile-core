@@ -171,13 +171,15 @@ describe('TileCache', () => {
     });
 
     it('sends the authentication of the options as Basic authorization', async () => {
-      const { cache } = createTileCache({ authentication: 'dXNlcjpwYXNz' });
+      // Built with btoa() rather than written encoded: GitHub reports an encoded Basic header as a leaked secret.
+      const authentication = btoa('jean:secret');
+      const { cache } = createTileCache({ authentication });
       const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => tileResponse('tile'));
       vi.stubGlobal('fetch', fetchMock);
 
       await cache.estimateSize(1, 1, AROUND_ORIGIN);
 
-      expect(fetchMock.mock.calls[0][1]?.headers).toEqual({ Authorization: 'Basic dXNlcjpwYXNz' });
+      expect(fetchMock.mock.calls[0][1]?.headers).toEqual({ Authorization: `Basic ${authentication}` });
     });
 
     it('returns the tile count with no size when the sample tile is refused', async () => {
