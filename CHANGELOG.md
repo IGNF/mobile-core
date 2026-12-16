@@ -9,6 +9,14 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [1.0.10] - 2026-12-16
+
+### Added
+
 - Tests unitaires (Vitest), lint (ESLint) et CI GitHub Actions : à chaque push, lint, vérification des types, tests, puis reconstruction du `dist/` depuis zéro, qui doit être identique au `dist/` commité.
 
 ### Changed
