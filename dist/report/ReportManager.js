@@ -29,7 +29,7 @@ export class ReportManager {
         this.params = {
             ...this._defaultParams,
             ...options.defaultParams,
-            // Known bug, see tests/BUGS.md: loadParams() returns a promise, so the stored parameters are never applied.
+            // Known bug, not fixed yet: loadParams() returns a promise, so the stored parameters are never applied.
             // eslint-disable-next-line @typescript-eslint/no-misused-promises
             ...storedParams
         };

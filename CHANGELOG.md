@@ -13,6 +13,13 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+- **Quatre expressions régulières signalées par CodeQL :** leur temps de traitement d'un texte piégé croissait au moins avec le carré de sa longueur. Il est maintenant proportionnel à la longueur, avec le même résultat :
+  - `PathUtils.sanitizeFileName()` : longue suite d'espaces ;
+  - `CollabStyler.formatProperties()` : longue suite de `${` sans `}` ;
+  - lecture des géométries WKT de `CollabVectorSource` : long nombre ;
+  - `PathUtils.getEscapedDomainFromURL()` : une URL piégée de 2 000 caractères prenait plusieurs secondes.
+- **`PathUtils.getEscapedDomainFromURL()` trouve le domaine d'une URL avec un port, sans chemin ou avec des paramètres** (`http://localhost:8080/wfs`, `https://example.com`). Elle renvoyait l'URL entière, qui servait de nom de dossier de cache. Le cache WFS de ces URL change donc de dossier ; celui des URL habituelles (`https://data.geopf.fr/wfs/ows`) ne change pas.
+
 ## [1.0.10] - 2026-12-16
 
 ### Added

@@ -120,6 +120,12 @@ describe('CollabStyler', () => {
       expect(label).toBe('Nom :\nRue Victor Hugo\n12');
     });
 
+    it('leaves a pattern without its closing brace as it is', () => {
+      const styler = new CollabStyler();
+
+      expect(styler.formatProperties('Nom : ${nom', featureWith({ nom: 'Rue' }))).toBe('Nom : ${nom');
+    });
+
     it('writes as it is a value that contains a pattern', () => {
       const styler = new CollabStyler();
 

@@ -393,7 +393,8 @@ export class CollabStyler {
     // Replaces each ${name} with the value of the property (example: "Rue ${nom}" => "Rue Victor Hugo"), in one pass:
     // a value that contains ${...} itself is written as it is.
     // Without a value, the label would show "undefined" or "null".
-    return format.replace(/\$\{([^}]*)\}/g, (_pattern: string, propertyName: string) => feature.get(propertyName) ?? '');
+    // The name cannot contain $ or {: with [^}]*, a text full of "${" without "}" took a time growing with the square of its length.
+    return format.replace(/\$\{([^${}]*)\}/g, (_pattern: string, propertyName: string) => feature.get(propertyName) ?? '');
   }
 
   /**

@@ -32,6 +32,14 @@ describe('PathUtils', () => {
       expect(new PathUtils().sanitizeFileName('export. .')).toBe('export_');
     });
 
+    it('keeps the dots and the spaces inside the name', () => {
+      expect(new PathUtils().sanitizeFileName('mon export. v2.json')).toBe('mon export. v2.json');
+    });
+
+    it('replaces a name made only of spaces with _', () => {
+      expect(new PathUtils().sanitizeFileName('   ')).toBe('_');
+    });
+
     it('returns _ for an empty name', () => {
       expect(new PathUtils().sanitizeFileName('')).toBe('_');
     });
@@ -46,6 +54,21 @@ describe('PathUtils', () => {
       ['ftp://files.example.com/data/export.zip', 'files_example_com'],
     ])('returns the domain of %s with _ in place of the dots', (url, domain) => {
       expect(new PathUtils().getEscapedDomainFromURL(url)).toBe(domain);
+    });
+
+    // The whole URL came back, with its ':' and '/', and became the name of a cache folder.
+    it.each([
+      ['http://localhost:8080/geoserver/wfs', 'localhost'],
+      ['https://example.com', 'example_com'],
+      ['https://example.com/a', 'example_com'],
+      ['https://data.geopf.fr?SERVICE=WFS', 'data_geopf_fr'],
+      ['data.geopf.fr/wfs/ows', 'data_geopf_fr'],
+    ])('returns the domain of %s, which the former expression did not find', (url, domain) => {
+      expect(new PathUtils().getEscapedDomainFromURL(url)).toBe(domain);
+    });
+
+    it('returns a text without domain with _ in place of the dots', () => {
+      expect(new PathUtils().getEscapedDomainFromURL(':8080.json')).toBe(':8080_json');
     });
   });
 });

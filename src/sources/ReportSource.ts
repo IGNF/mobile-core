@@ -220,7 +220,7 @@ export default class ReportSource {
         params.communities = [targetCommunityId];
       }
 
-      // Known bug, see tests/BUGS.md: this list is never sent to the API, so closed reports are always loaded.
+      // Known bug, not fixed yet: this list is never sent to the API, so closed reports are always loaded.
       let reportStatus = Object.values(ReportStatus);
       if (!shouldLoadClosed) {
         const closedStatus = Object.values(ClosedReportStatus);

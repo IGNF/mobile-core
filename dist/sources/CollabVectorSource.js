@@ -975,7 +975,7 @@ export default class CollabVectorSource extends VectorSource {
         }
         if (typeof geom === 'string') {
             const formatWKT = this.localProperties.formatWKT;
-            const cleanedWKT = geom.replace(/([-+]?(\d*[.])?\d+) ([-+]?(\d*[.])?\d+) ([-+]?(\d*[.])?\d+)/g, '$1 $3');
+            const cleanedWKT = this._keepXYOfWKT(geom);
             try {
                 return formatWKT.readFeature(cleanedWKT, {
                     dataProjection: this.localProperties.srsName,
@@ -987,6 +987,17 @@ export default class CollabVectorSource extends VectorSource {
             }
         }
         return null;
+    }
+    /**
+     * Keeps only the x and the y of each point of a WKT geometry: "LINESTRING(1 2 3,4 5 6)" => "LINESTRING(1 2,4 5)".
+     * The points are listed between the innermost parentheses, separated by commas.
+     * A list cut into points rather than one expression for "x y z": its time grew with the square of the length of a number.
+     */
+    _keepXYOfWKT(wkt) {
+        return wkt.replace(/\(([^()]*)\)/g, (_list, points) => {
+            const pointsXY = points.split(',').map((point) => point.trim().split(/\s+/).slice(0, 2).join(' '));
+            return '(' + pointsXY.join(',') + ')';
+        });
     }
     _isGeoJSONPayload(payload) {
         if (!payload || typeof payload !== 'object') {

@@ -3,6 +3,7 @@ import { Collection } from 'ol';
 import Feature from 'ol/Feature';
 import WKT from 'ol/format/WKT';
 import { LineString, Point } from 'ol/geom';
+import type { SimpleGeometry } from 'ol/geom';
 import { get as getProjection, transform, transformExtent } from 'ol/proj';
 
 import CollabVectorSource from '@/sources/CollabVectorSource';
@@ -1455,6 +1456,27 @@ describe('CollabVectorSource', () => {
 
       expect((fromWKT!.getGeometry() as Point).getCoordinates()).toEqual([120, 130]);
       expect((fromGeoJSON!.getGeometry() as Point).getCoordinates()).toEqual([120, 130]);
+    });
+
+    it.each([
+      ['a point', 'POINT(120 130 35)', [120, 130]],
+      ['a line with decimal and negative numbers', 'LINESTRING(-100.5 100.25 35.5, 150 -150 -2)', [[-100.5, 100.25], [150, -150]]],
+      ['a polygon with a hole', 'POLYGON((0 0 1,40 0 1,40 40 1,0 0 1),(10 10 2,20 10 2,20 20 2,10 10 2))', [
+        [[0, 0], [40, 0], [40, 40], [0, 0]],
+        [[10, 10], [20, 10], [20, 20], [10, 10]],
+      ]],
+      ['a multipolygon', 'MULTIPOLYGON(((0 0 1,40 0 1,40 40 1,0 0 1)),((50 50 3,60 50 3,60 60 3,50 50 3)))', [
+        [[[0, 0], [40, 0], [40, 40], [0, 0]]],
+        [[[50, 50], [60, 50], [60, 60], [50, 50]]],
+      ]],
+      ['a geometry that has no Z', 'LINESTRING(100 100,150 150)', [[100, 100], [150, 150]]],
+    ])('keeps only the x and the y of %s in WKT', (_name, wkt, coordinates) => {
+      const { source } = createSource();
+
+      const geometry = source.createFeatureFromGeom(wkt, 'EPSG:3857')!.getGeometry() as SimpleGeometry;
+
+      expect(geometry.getLayout()).toBe('XY');
+      expect(geometry.getCoordinates()).toEqual(coordinates);
     });
 
     it.each([
