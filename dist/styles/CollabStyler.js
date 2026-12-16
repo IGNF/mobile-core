@@ -268,16 +268,11 @@ export class CollabStyler {
     formatProperties(format, feature) {
         if (!format || !format.replace || !feature)
             return format;
-        // Extract the property name from the format string (example: "Hello ${name} world" => "name")
-        const propertyName = format.replace(/.*\$\{([^}]*)\}.*/, "$1");
-        if (propertyName === format) {
-            return format;
-        }
-        else {
-            // Without a value, the label would show "undefined" or "null".
-            const value = feature.get(propertyName) ?? '';
-            return this.formatProperties(format.replace("${" + propertyName + "}", value), feature);
-        }
+        // Replaces each ${name} with the value of the property (example: "Rue ${nom}" => "Rue Victor Hugo"), in one pass:
+        // a value that contains ${...} itself is written as it is.
+        // Without a value, the label would show "undefined" or "null".
+        // The name cannot contain $ or {: with [^}]*, a text full of "${" without "}" took a time growing with the square of its length.
+        return format.replace(/\$\{([^${}]*)\}/g, (_pattern, propertyName) => feature.get(propertyName) ?? '');
     }
     /**
      * Static factory method to get a style function for a collaborative layer
@@ -314,7 +309,7 @@ export class CollabStyler {
      * @returns Line dash array or undefined
      */
     strokeLineDash(fstyle) {
-        var width = Number(fstyle.strokeWidth) || 2;
+        const width = Number(fstyle.strokeWidth) || 2;
         switch (fstyle.strokeDashstyle) {
             case 'dot': return [1, 2 * width];
             case 'dash': return [2 * width, 2 * width];
@@ -332,7 +327,8 @@ export class CollabStyler {
     stroke(fstyle) {
         if (fstyle.strokeOpacity === 0)
             return undefined;
-        const lineDash = this.strokeLineDash(fstyle);
+        // A list of dashes given by the rule, or the one of its named dash style.
+        const lineDash = fstyle.strokeLineDash ?? this.strokeLineDash(fstyle);
         const stroke = new Stroke({
             color: fstyle.strokeColor || "#00f",
             width: Number(fstyle.strokeWidth) || 1,
@@ -340,10 +336,11 @@ export class CollabStyler {
             lineCap: fstyle.strokeLinecap || "round"
         });
         if (fstyle.strokeOpacity !== undefined && fstyle.strokeOpacity < 1) {
-            const a = asArray(stroke.getColor());
-            if (a.length) {
-                a[4] = fstyle.strokeOpacity;
-                stroke.setColor(a);
+            // asArray() returns the array OpenLayers keeps for this color: change a copy, or every style of that color changes.
+            const colorArray = asArray(stroke.getColor()).slice();
+            if (colorArray.length) {
+                colorArray[3] = Number(fstyle.strokeOpacity); // fourth element is the opacity
+                stroke.setColor(colorArray);
             }
         }
         return stroke;
@@ -360,7 +357,8 @@ export class CollabStyler {
             color: fstyle.fillColor || "rgba(255,255,255,0.5)",
         });
         if (fstyle.fillOpacity !== undefined && fstyle.fillOpacity < 1) {
-            const colorArray = asArray(fill.getColor());
+            // asArray() returns the array OpenLayers keeps for this color: change a copy, or every style of that color changes.
+            const colorArray = asArray(fill.getColor()).slice();
             if (colorArray.length) {
                 colorArray[3] = Number(fstyle.fillOpacity); // fourth element is the opacity
                 fill.setColor(colorArray);
@@ -511,7 +509,7 @@ export class CollabStyler {
      */
     loadSymbolCache(entries) {
         this._cacheLoading = [];
-        for (let i = 0, entry; entry = entries[i]; i++) {
+        for (const entry of entries) {
             this._symbolCache[entry.name] = entry.nativeURL;
         }
     }
@@ -531,22 +529,22 @@ export class CollabStyler {
                 font: "bold 25px Arial",
             })
         });
+        // A table without style, named like a preset (e.g., batiment, toponyme), is drawn by that preset, with its default options.
+        let presetFn;
+        if (!featureType.style && featureType.name) {
+            const methodName = featureType.name;
+            if (typeof this.presets[methodName] === 'function') {
+                presetFn = this.presets[methodName]();
+            }
+        }
         return (feature, res) => {
             // so, here should pass in parameter the directory list fetched from capacitor
             if (options?.directoryList) {
                 this.loadSymbolCache(options.directoryList);
             }
-            // Check if this feature type has a custom style method (e.g., zombie, vivant, etc.)
-            if (!featureType.style && featureType.name) {
-                // Try to call a named method on presets (e.g., this.presets.zombie, this.presets.vivant)
-                const methodName = featureType.name;
-                if (typeof this.presets[methodName] === 'function') {
-                    // Call the custom style method which should return a style function
-                    const customFn = this.presets[methodName](featureType);
-                    if (typeof customFn === 'function') {
-                        return customFn(feature);
-                    }
-                }
+            // The resolution is passed on: some presets, like toponyme, depend on the zoom.
+            if (typeof presetFn === 'function') {
+                return presetFn(feature, res);
             }
             // Handle conditional styles with children (e.g., style roads differently based on speed limit)
             let style = featureType.style;
@@ -592,7 +590,7 @@ export class CollabStyler {
                 try {
                     directionField = JSON.parse(featureType.style.directionField);
                 }
-                catch (e) {
+                catch {
                     directionField = null;
                     console.log("bad json direction field for style " + featureType.style.name);
                 }

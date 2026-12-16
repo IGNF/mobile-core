@@ -38,6 +38,7 @@ Librairie TypeScript fournissant les fonctionnalites cartographiques et de cache
   - [IUserStorage](#iuserstorage)
 - [Configuration du build](#configuration-du-build)
 - [Commandes](#commandes)
+- [Tests](#tests)
 
 ## Installation
 
@@ -787,8 +788,26 @@ Le projet utilise :
 ## Commandes
 
 ```bash
-npm run dev        # Mode watch pour le developpement
-npm run build      # Build complet (tsc + vite)
-npm run clean      # Nettoyage du repertoire dist
-npm run typecheck  # Verification des types sans build
+npm run dev            # Mode watch pour le developpement
+npm run build          # Build complet (tsc + vite)
+npm run clean          # Nettoyage du repertoire dist
+npm run typecheck      # Verification des types des sources et des tests, sans build
+npm run lint           # ESLint
+npm test               # Tests unitaires (Vitest)
+npm run test:watch     # Tests unitaires relances a chaque modification
+npm run test:coverage  # Tests unitaires avec rapport de couverture dans coverage/
 ```
+
+Le `dist/` est commite : les applications installent `#main` depuis GitHub sans le construire. Apres une modification de `src/`, lancer `npm run clean && npm run build` puis commiter `dist/`.
+
+## Tests
+
+Les tests unitaires sont dans `tests/unit/`, ranges comme `src/` : les tests de `src/report/ReportManager.ts` sont dans `tests/unit/report/ReportManager.test.ts`. Ils tournent avec Vitest dans Node, sans appareil ni reseau :
+
+- le client de l'API collaborative et les stockages sont injectes, et remplaces dans les tests par des faux (`vi.fn()`, stockages en memoire de `tests/helpers/`) ;
+- un test qui a besoin d'une carte OpenLayers commence par `// @vitest-environment jsdom` et utilise `createTestMap()` de `tests/helpers/map.ts` ;
+- le rendu (canvas) n'est pas testable : on verifie les objets de style.
+
+Chaque correction de bug arrive avec un test qui echoue sans elle.
+
+La CI GitHub Actions (`.github/workflows/ci.yml`) lance a chaque push le lint, la verification des types, les tests, puis reconstruit `dist/` depuis zero et echoue s'il differe du `dist/` commite.

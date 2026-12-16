@@ -163,7 +163,7 @@ export interface UserManagerConfig {
  */
 export interface UserManagerEvents {
   'user:connect': { user: User };
-  'user:disconnect': {};
+  'user:disconnect': Record<string, never>;
   'community:change': { community: Community };
   'user:error': { error: Error; code?: string };
 }

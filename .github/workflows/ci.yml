@@ -1,0 +1,52 @@
+name: CI
+
+# Runs on every push, on every branch, so a pull request shows the result of its last commit.
+on:
+  push:
+  workflow_dispatch:
+
+# A new push on the same branch cancels the run still going for the previous push.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, typecheck, tests and dist
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      # The applications install the dist/ committed on main, without building it:
+      # it must be the build of the committed sources, without old chunks left behind.
+      - name: Check that dist/ is the build of the sources
+        run: |
+          npm run clean
+          npm run build
+          if [ -n "$(git status --porcelain -- dist)" ]; then
+            echo "::error::dist/ is not the build of the committed sources. Run 'npm run clean && npm run build', then commit dist/."
+            git status --short -- dist
+            exit 1
+          fi

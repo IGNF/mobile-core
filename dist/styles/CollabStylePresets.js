@@ -1,5 +1,5 @@
 import { Style } from "ol/style";
-// @ts-ignore - ol-ext does not have full type definitions
+// @ts-expect-error - ol-ext does not have full type definitions
 import ol_style_geoportailStyle from 'ol-ext/style/geoportailStyle';
 /**
  * Collection of preset style functions for specific feature types
@@ -77,7 +77,8 @@ export class CollabStylePresets {
     }
     troncon_de_route(options) {
         options = options || {};
-        return ol_style_geoportailStyle('BDTOPO_V3:troncon_de_route', { sens: options.sens || true });
+        // The direction of traffic is shown unless the options turn it off.
+        return ol_style_geoportailStyle('BDTOPO_V3:troncon_de_route', { sens: options.sens ?? true });
         // Note: there is quite a lot of commented code in the original version
     }
     sens(options) {
@@ -85,7 +86,7 @@ export class CollabStylePresets {
             options = {
                 attribute: 'sens_de_circulation',
                 glyph: '\u203A', // '>',
-                size: "20px",
+                size: 20, // in pixels: text() adds the unit
                 direct: 'Sens direct',
                 inverse: 'Sens inverse'
             };
@@ -97,9 +98,10 @@ export class CollabStylePresets {
         const lrot = (sens, geom) => {
             if (sens != options.direct && sens != options.inverse)
                 return 0;
-            let geo = geom.getCoordinates();
-            let x = 0, y = 0, dl = 0, l = geom.getLength();
-            for (var i = 0; i < geo.length - 1; i++) {
+            const geo = geom.getCoordinates();
+            const l = geom.getLength();
+            let x = 0, y = 0, dl = 0;
+            for (let i = 0; i < geo.length - 1; i++) {
                 x = geo[i + 1][0] - geo[i][0];
                 y = geo[i + 1][1] - geo[i][1];
                 dl += Math.sqrt(x * x + y * y);
@@ -131,7 +133,7 @@ export class CollabStylePresets {
         if (!options)
             options = {
                 attribute: 'nom',
-                size: "12px"
+                size: 12 // in pixels: text() adds the unit
             };
         if (!options.minResolution)
             options.minResolution = 0;

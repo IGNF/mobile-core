@@ -645,10 +645,16 @@ export class SketchManager extends BaseObject {
 
     const feature = selected.item(0) as Feature<Geometry>;
 
+    // A feature of another layer, or a feature already removed, is not in the source of the sketch: nothing to delete.
+    if (!this.source.hasFeature(feature)) {
+      return;
+    }
+
     if (this.enableUndo) {
       this.addToUndoStack({
         type: 'delete',
-        feature: feature.clone(),
+        // The feature itself and not a copy: the undo puts back the same feature, with its id.
+        feature,
       });
     }
 
@@ -676,6 +682,10 @@ export class SketchManager extends BaseObject {
     switch (lastAction.type) {
       case 'add':
         this.source.removeFeature(lastAction.feature);
+        // The removed feature must not stay selected, or deleting the selection would announce a deletion that does not happen.
+        if (this.getSelectedFeatures().includes(lastAction.feature)) {
+          this.clearSelection();
+        }
         return;
       case 'delete':
         this.source.addFeature(lastAction.feature);

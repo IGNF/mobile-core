@@ -22,3 +22,7 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Test coverage report
+coverage/
+tests/BUGS.md

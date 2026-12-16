@@ -1,6 +1,6 @@
 {
 	"name": "@ign/mobile-core",
-	"version": "1.0.9",
+	"version": "1.0.10",
 	"description": "Core mapping and caching library for IGN mobile applications",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -19,7 +19,11 @@
 		"dev": "vite build --watch",
 		"build": "tsc && vite build",
 		"clean": "rm -rf dist",
-		"typecheck": "tsc --noEmit"
+		"lint": "eslint .",
+		"typecheck": "tsc --noEmit && tsc -p tests",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:coverage": "vitest run --coverage"
 	},
 	"author": "IGN",
 	"license": "IGN",
@@ -36,10 +40,17 @@
 		"ol": "^10.6.1"
 	},
 	"devDependencies": {
+		"@eslint/js": "^10.0.1",
 		"@types/ol-ext": "npm:@siedlerchr/types-ol-ext@^3.6.5",
 		"@types/proj4": "^2.5.5",
+		"@vitest/coverage-v8": "^5.1.2",
+		"eslint": "^10.17.0",
+		"globals": "^17.15.0",
+		"jsdom": "^31.3.0",
 		"ol": "^10.6.1",
 		"typescript": "^5.3.0",
-		"vite": "^7.3.8"
+		"typescript-eslint": "^8.76.0",
+		"vite": "^7.3.8",
+		"vitest": "^5.1.2"
 	}
 }

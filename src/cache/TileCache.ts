@@ -295,7 +295,7 @@ export class TileCache extends OlObject {
         size: Math.round(10 * nb * size / 1024 / 1024) / 10,
         time: nb * ((new Date()).getTime() - time)
       };
-    } catch (error) {
+    } catch {
       return { length: nb, size: 0 };
     } finally {
       // Restore original state after estimation

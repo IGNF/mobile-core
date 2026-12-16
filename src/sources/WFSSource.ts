@@ -220,10 +220,18 @@ export default class WFSSource extends VectorSource {
       this.dispatchEvent({ type: 'loadend', remains: --this._tileLoading } as any);
       if (success) success(features);
     } catch (error: any) {
+      // A layer loaded once has not been loaded yet: the next render tries again.
+      this._done = false;
       const status = error?.name === 'AbortError' ? 'abort' : 'error';
       this._handleWFSLoadError(status, error);
       if (failure) failure();
     }
+  }
+
+  public refresh(): void {
+    // The refresh empties the source: a layer loaded once has to be loaded again.
+    this._done = false;
+    super.refresh();
   }
 
   private async _loadFromCache(

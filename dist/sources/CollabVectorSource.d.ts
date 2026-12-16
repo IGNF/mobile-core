@@ -17,6 +17,7 @@ export default class CollabVectorSource extends VectorSource {
     private _extentRetryGeneration;
     private _extentRetryTimers;
     private _extentRetryAttempts;
+    private _listenedFeatures;
     table: Table;
     localProperties: Record<string, any>;
     /** Features that should persist across source reloads (e.g., currently edited features) */
@@ -35,6 +36,10 @@ export default class CollabVectorSource extends VectorSource {
     private _initCollabVectorSource;
     getTable(): Table;
     onAddFeature(feature: Feature): void;
+    /**
+     * Gives a deleted feature back the state it had before its deletion: modified if it has changed fields, unchanged otherwise.
+     */
+    private _cancelDeletion;
     onDeleteFeature(feature: Feature): void;
     getPendingChangesCount(): number;
     resetChanges(): void;
@@ -62,6 +67,10 @@ export default class CollabVectorSource extends VectorSource {
      */
     private _getEditableFieldsAsUpdated;
     private deserializeFeature;
+    /**
+     * Marks the geometry as changed when it is edited in place, like the vertices moved by a Modify interaction.
+     */
+    private _listenToGeometryChanges;
     private onUpdateFeature;
     private _dispatchEditChange;
     private _getTransactionActions;
@@ -94,6 +103,12 @@ export default class CollabVectorSource extends VectorSource {
     private _countPayloadFeatures;
     private _readFeatures;
     createFeatureFromGeom(geom: unknown, projectionCode: string): Feature<Geometry> | null;
+    /**
+     * Keeps only the x and the y of each point of a WKT geometry: "LINESTRING(1 2 3,4 5 6)" => "LINESTRING(1 2,4 5)".
+     * The points are listed between the innermost parentheses, separated by commas.
+     * A list cut into points rather than one expression for "x y z": its time grew with the square of the length of a number.
+     */
+    private _keepXYOfWKT;
     private _isGeoJSONPayload;
     private _extractItemsFromPayload;
     private _findFeature;
